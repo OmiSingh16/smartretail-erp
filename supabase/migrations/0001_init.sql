@@ -104,13 +104,54 @@ create index products_name_search_idx on public.products using gin (name gin_trg
 -- ────────────────────────────────────────────────────────────
 -- UPDATED_AT TRIGGER
 -- ────────────────────────────────────────────────────────────
-create or replace function public.set_updated_at()
-returns trigger as $$
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  new_shop_id uuid;
+  existing_shop_count integer;
+  meta_shop_id uuid;
+  meta_full_name text;
 begin
-  new.updated_at = now();
+  -- Bypass RLS for the duration of this function (Supabase gotcha)
+  perform set_config('row_security', 'off', true);
+
+  meta_full_name := coalesce(new.raw_user_meta_data ->> 'full_name', new.email);
+  meta_shop_id := (new.raw_user_meta_data ->> 'shop_id')::uuid;
+
+  select count(*) into existing_shop_count from public.shops;
+
+  if meta_shop_id is not null then
+    new_shop_id := meta_shop_id;
+  elsif existing_shop_count = 0 then
+    insert into public.shops (name, email)
+    values (
+      coalesce(new.raw_user_meta_data ->> 'shop_name', 'My Retail Shop'),
+      new.email
+    )
+    returning id into new_shop_id;
+  else
+    raise exception 'Signups are invite-only. Ask your shop owner for an invitation.';
+  end if;
+
+  insert into public.profiles (id, shop_id, full_name, email, role)
+  values (
+    new.id,
+    new_shop_id,
+    meta_full_name,
+    new.email,
+    case
+      when existing_shop_count = 0 and meta_shop_id is null then 'OWNER'::public.user_role
+      else 'CASHIER'::public.user_role
+    end
+  );
+
   return new;
 end;
-$$ language plpgsql;
+$$; language plpgsql;
 
 create trigger shops_set_updated_at
   before update on public.shops

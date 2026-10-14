@@ -7,7 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { Loader2, ArrowLeft, MailCheck } from "lucide-react";
 
-import { GlassCard } from "@/components/shared/glass-card";
+import { ClayCard } from "@/components/shared/clay-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -43,8 +43,8 @@ export function ForgotPasswordForm() {
 
   if (sent) {
     return (
-      <GlassCard className="w-full max-w-md p-8 text-center">
-        <div className="h-14 w-14 rounded-full bg-primary/15 border border-primary/30 flex items-center justify-center mx-auto mb-4 glow-accent-sm">
+      <ClayCard className="w-full max-w-md p-8 text-center">
+        <div className="h-14 w-14 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center mx-auto mb-4 glow-gold-sm">
           <MailCheck className="h-6 w-6 text-primary" />
         </div>
         <h2 className="text-lg font-semibold mb-2">Check your email</h2>
@@ -57,12 +57,12 @@ export function ForgotPasswordForm() {
         >
           <ArrowLeft className="h-3 w-3" /> Back to login
         </Link>
-      </GlassCard>
+      </ClayCard>
     );
   }
 
   return (
-    <GlassCard className="w-full max-w-md p-8">
+    <ClayCard className="w-full max-w-md p-8">
       <div className="mb-8">
         <h2 className="text-lg font-semibold mb-1">Forgot password?</h2>
         <p className="text-sm text-muted-foreground">
@@ -78,7 +78,7 @@ export function ForgotPasswordForm() {
             type="email"
             autoComplete="email"
             placeholder="you@shop.com"
-            className="bg-white/5 border-white/10 h-11"
+            className="clay-subtle h-11 border-0 focus-visible:ring-1 focus-visible:ring-primary/40 focus-visible:ring-offset-0"
             {...register("email")}
           />
           {errors.email && (
@@ -89,7 +89,7 @@ export function ForgotPasswordForm() {
         <Button
           type="submit"
           disabled={submitting}
-          className="w-full h-11 font-medium glow-accent-sm"
+          className="w-full h-11 font-medium glow-gold-sm"
         >
           {submitting ? (
             <>
@@ -110,6 +110,6 @@ export function ForgotPasswordForm() {
           <ArrowLeft className="h-3 w-3" /> Back to login
         </Link>
       </div>
-    </GlassCard>
+    </ClayCard>
   );
 }

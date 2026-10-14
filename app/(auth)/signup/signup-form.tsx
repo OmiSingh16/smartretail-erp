@@ -7,7 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 
-import { GlassCard } from "@/components/shared/glass-card";
+import { ClayCard } from "@/components/shared/clay-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -42,9 +42,9 @@ export function SignupForm() {
   };
 
   return (
-    <GlassCard className="w-full max-w-md p-8">
+    <ClayCard className="w-full max-w-md p-8">
       <div className="flex items-center gap-3 mb-8">
-        <div className="h-11 w-11 rounded-xl bg-primary/15 border border-primary/30 flex items-center justify-center glow-accent-sm">
+        <div className="h-11 w-11 rounded-xl bg-primary/20 border border-primary/30 flex items-center justify-center glow-gold-sm">
           <span className="text-primary font-semibold">SR</span>
         </div>
         <div>
@@ -61,7 +61,7 @@ export function SignupForm() {
           <Input
             id="fullName"
             placeholder="Rahul Sharma"
-            className="bg-white/5 border-white/10 h-11"
+            className="clay-subtle h-11 border-0 focus-visible:ring-1 focus-visible:ring-primary/40 focus-visible:ring-offset-0"
             {...register("fullName")}
           />
           {errors.fullName && (
@@ -79,7 +79,7 @@ export function SignupForm() {
           <Input
             id="shopName"
             placeholder="Sharma Electronics"
-            className="bg-white/5 border-white/10 h-11"
+            className="clay-subtle h-11 border-0 focus-visible:ring-1 focus-visible:ring-primary/40 focus-visible:ring-offset-0"
             {...register("shopName")}
           />
           {errors.shopName && (
@@ -94,7 +94,7 @@ export function SignupForm() {
             type="email"
             autoComplete="email"
             placeholder="you@shop.com"
-            className="bg-white/5 border-white/10 h-11"
+            className="clay-subtle h-11 border-0 focus-visible:ring-1 focus-visible:ring-primary/40 focus-visible:ring-offset-0"
             {...register("email")}
           />
           {errors.email && (
@@ -109,7 +109,7 @@ export function SignupForm() {
             type="password"
             autoComplete="new-password"
             placeholder="At least 6 characters"
-            className="bg-white/5 border-white/10 h-11"
+            className="clay-subtle h-11 border-0 focus-visible:ring-1 focus-visible:ring-primary/40 focus-visible:ring-offset-0"
             {...register("password")}
           />
           {errors.password && (
@@ -126,7 +126,7 @@ export function SignupForm() {
             type="password"
             autoComplete="new-password"
             placeholder="Repeat password"
-            className="bg-white/5 border-white/10 h-11"
+            className="clay-subtle h-11 border-0 focus-visible:ring-1 focus-visible:ring-primary/40 focus-visible:ring-offset-0"
             {...register("confirmPassword")}
           />
           {errors.confirmPassword && (
@@ -139,7 +139,7 @@ export function SignupForm() {
         <Button
           type="submit"
           disabled={submitting}
-          className="w-full h-11 font-medium glow-accent-sm"
+          className="w-full h-11 font-medium glow-gold-sm"
         >
           {submitting ? (
             <>
@@ -158,6 +158,6 @@ export function SignupForm() {
           Sign in
         </Link>
       </div>
-    </GlassCard>
+    </ClayCard>
   );
 }

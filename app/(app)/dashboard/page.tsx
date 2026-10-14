@@ -1,11 +1,12 @@
-import { GlassCard } from "@/components/shared/glass-card";
-import { formatCurrency } from "@/lib/utils/currency";
+import { ClayCard } from "@/components/shared/clay-card";
+import { splitCurrency } from "@/lib/utils/currency";
 import {
   TrendingUp,
   Package,
   AlertTriangle,
   IndianRupee,
 } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const KPIS = [
   {
@@ -53,37 +54,57 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {KPIS.map((kpi) => {
           const Icon = kpi.icon;
+          const { symbol, value } = splitCurrency(kpi.value);
+
           return (
-            <GlassCard
+            <div
               key={kpi.label}
-              hover
-              className="flex flex-col gap-3"
+              className={cn(
+                "clay clay-hover-invert",
+                "flex flex-col gap-3 p-6 rounded-2xl"
+              )}
             >
               <div className="flex items-center justify-between">
                 <span className="text-xs uppercase tracking-wider text-muted-foreground">
                   {kpi.label}
                 </span>
-                <div className="h-8 w-8 rounded-lg bg-primary/15 border border-primary/20 flex items-center justify-center">
-                  <Icon className="h-4 w-4 text-primary" />
-                </div>
+                <div className="kpi-icon-box h-8 w-8 rounded-lg bg-primary/15 border border-primary/25 flex items-center justify-center transition-colors">
+  <Icon className="kpi-icon h-4 w-4 text-primary transition-colors" />
+</div>
               </div>
-              <div className="text-2xl font-semibold tabular-nums">
-                {kpi.isCount ? kpi.value : formatCurrency(kpi.value)}
+
+              <div className="text-2xl font-semibold tabular-nums transition-colors">
+                {kpi.isCount ? (
+                  kpi.value
+                ) : (
+                  <>
+                    <span className="text-primary transition-colors">
+                      {symbol}
+                    </span>
+                    <span className="text-foreground transition-colors">
+                      {value}
+                    </span>
+                  </>
+                )}
               </div>
-              <div className="text-xs text-muted-foreground">
-                <span className="text-success">{kpi.trend}</span> vs yesterday
+
+              <div className="text-xs text-muted-foreground transition-colors">
+                <span className="text-success font-medium transition-colors">
+                  {kpi.trend}
+                </span>{" "}
+                vs yesterday
               </div>
-            </GlassCard>
+            </div>
           );
         })}
       </div>
 
       {/* Placeholder for charts */}
-      <GlassCard className="h-80 flex items-center justify-center">
+      <ClayCard className="h-80 flex items-center justify-center">
         <p className="text-muted-foreground text-sm">
           Charts coming in Phase 2 — Recharts Sales Overview
         </p>
-      </GlassCard>
+      </ClayCard>
     </div>
   );
 }

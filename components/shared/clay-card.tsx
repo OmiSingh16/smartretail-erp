@@ -1,8 +1,8 @@
 import { cn } from "@/lib/utils";
 import { forwardRef, type HTMLAttributes } from "react";
 
-interface GlassCardProps extends HTMLAttributes<HTMLDivElement> {
-  variant?: "default" | "strong" | "subtle";
+interface ClayCardProps extends HTMLAttributes<HTMLDivElement> {
+  variant?: "default" | "strong" | "subtle" | "pressed";
   hover?: boolean;
   padding?: "none" | "sm" | "md" | "lg";
 }
@@ -15,12 +15,13 @@ const paddingMap = {
 };
 
 const variantMap = {
-  default: "glass",
-  strong: "glass-strong",
-  subtle: "glass-subtle",
+  default: "clay",
+  strong: "clay-strong",
+  subtle: "clay-subtle",
+  pressed: "clay-pressed",
 };
 
-export const GlassCard = forwardRef<HTMLDivElement, GlassCardProps>(
+export const ClayCard = forwardRef<HTMLDivElement, ClayCardProps>(
   (
     {
       className,
@@ -35,10 +36,9 @@ export const GlassCard = forwardRef<HTMLDivElement, GlassCardProps>(
       <div
         ref={ref}
         className={cn(
-          "rounded-2xl",
           variantMap[variant],
           paddingMap[padding],
-          hover && "glass-hover",
+          hover && "clay-hover",
           className
         )}
         {...props}
@@ -46,4 +46,4 @@ export const GlassCard = forwardRef<HTMLDivElement, GlassCardProps>(
     );
   }
 );
-GlassCard.displayName = "GlassCard";
+ClayCard.displayName = "ClayCard";

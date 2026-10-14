@@ -31,10 +31,10 @@ export function Sidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="glass hidden md:flex w-64 shrink-0 flex-col rounded-2xl m-4 mr-0 p-4">
+    <aside className="clay hidden md:flex w-64 shrink-0 flex-col rounded-2xl m-4 mr-0 p-4">
       {/* Brand */}
       <div className="flex items-center gap-3 px-3 py-4 mb-4">
-        <div className="h-9 w-9 rounded-xl bg-primary/15 border border-primary/30 flex items-center justify-center glow-accent-sm">
+        <div className="h-9 w-9 rounded-xl bg-primary/20 border border-primary/30 flex items-center justify-center glow-gold-sm">
           <span className="text-primary font-semibold text-sm">SR</span>
         </div>
         <div>
@@ -58,11 +58,16 @@ export function Sidebar() {
               className={cn(
                 "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all",
                 active
-                  ? "bg-primary/15 text-foreground border border-primary/25"
-                  : "text-muted-foreground hover:bg-white/5 hover:text-foreground border border-transparent"
+                  ? "clay-pressed text-foreground font-medium"
+                  : "text-muted-foreground hover:bg-white/[0.03] hover:text-foreground border border-transparent"
               )}
             >
-              <Icon className="h-4 w-4" />
+              <Icon
+                className={cn(
+                  "h-4 w-4",
+                  active ? "text-primary" : "text-current"
+                )}
+              />
               <span>{item.label}</span>
             </Link>
           );
@@ -71,7 +76,7 @@ export function Sidebar() {
 
       {/* Footer */}
       <div className="px-3 pt-4 border-t border-white/5 text-xs text-muted-foreground">
-        v0.1.0 · Phase 0
+        v0.1.0 · Phase 1
       </div>
     </aside>
   );

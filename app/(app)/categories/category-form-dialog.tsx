@@ -168,14 +168,14 @@ export function CategoryFormDialog({
 
           <DialogFooter className="gap-2 sm:gap-2 pt-2">
             <Button
-              type="button"
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-              disabled={submitting}
-              className="border-white/15 text-foreground hover:bg-white/5"
-            >
-              Cancel
-            </Button>
+  type="button"
+  variant="outline"
+  onClick={() => onOpenChange(false)}
+  disabled={submitting}
+  className="border-white/15 !text-ivory hover:!text-ivory hover:bg-white/5 bg-transparent"
+>
+  Cancel
+</Button>
             <Button
               type="submit"
               disabled={submitting}

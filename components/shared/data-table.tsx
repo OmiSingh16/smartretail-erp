@@ -153,14 +153,14 @@ export function DataTable<T>({
           <TableBody>
             {data.map((row) => (
               <TableRow
-                key={getRowKey(row)}
-                onClick={onRowClick ? () => onRowClick(row) : undefined}
-                className={cn(
-                  "border-white/5 transition-colors",
-                  onRowClick && "cursor-pointer hover:bg-white/[0.03]",
-                  rowClassName?.(row)
-                )}
-              >
+  key={getRowKey(row)}
+  onClick={onRowClick ? () => onRowClick(row) : undefined}
+  className={cn(
+    "table-row-hover hover:bg-transparent border-white/5",
+    onRowClick && "cursor-pointer",
+    rowClassName?.(row)
+  )}
+>
                 {columns.map((col) => (
                   <TableCell
                     key={col.key}

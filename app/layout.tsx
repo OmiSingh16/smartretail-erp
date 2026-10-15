@@ -27,17 +27,29 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-screen antialiased">
         {children}
         <Toaster
-          theme="light"
-          position="top-right"
-          toastOptions={{
-            classNames: {
-              toast: "clay-strong !text-foreground",
-              description: "!text-muted-foreground",
-              actionButton: "!bg-primary !text-primary-foreground",
-              cancelButton: "!bg-secondary !text-secondary-foreground",
-            },
-          }}
-        />
+  theme="light"
+  position="top-right"
+  toastOptions={{
+    unstyled: true,
+    classNames: {
+      toast:
+        "clay-strong flex items-start gap-3 w-full p-4 rounded-2xl border border-white/10 text-ivory",
+      title: "text-sm font-semibold text-ivory",
+      description: "text-xs text-ivory/70 mt-0.5",
+      actionButton:
+        "ml-auto text-xs font-medium px-3 py-1.5 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90",
+      cancelButton:
+        "ml-auto text-xs font-medium px-3 py-1.5 rounded-lg bg-white/5 text-ivory hover:bg-white/10",
+      closeButton:
+        "bg-white/5 border-white/10 text-ivory hover:bg-white/10",
+      icon: "shrink-0 mt-0.5",
+      success: "text-ivory",
+      error: "text-ivory",
+      warning: "text-ivory",
+      info: "text-ivory",
+    },
+  }}
+/>
       </body>
     </html>
   );

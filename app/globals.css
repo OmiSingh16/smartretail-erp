@@ -193,7 +193,7 @@
    CLAY SYSTEM
    ============================================ */
 @layer components {
-  /* ── CLAY: navy surface + ivory text ─────────── */
+  /* ── CLAY ─────────────────────────────────────── */
   .clay {
     background: linear-gradient(
       145deg,
@@ -213,7 +213,6 @@
   .clay * {
     color: oklch(0.955 0.018 82) !important;
   }
-
   .clay .text-primary,
   .clay .text-primary * {
     color: oklch(0.79 0.11 80) !important;
@@ -246,7 +245,6 @@
       0 2px 4px 0 oklch(0 0 0 / 25%),
       0 20px 50px -12px oklch(0 0 0 / 55%);
   }
-
   .clay-strong,
   .clay-strong * {
     color: oklch(0.955 0.018 82) !important;
@@ -273,12 +271,10 @@
       inset 0 2px 4px oklch(0 0 0 / 40%),
       inset 0 -1px 0 oklch(1 0 0 / 3%);
   }
-
   .clay-subtle,
   .clay-subtle * {
     color: oklch(0.955 0.018 82) !important;
   }
-
   .clay-subtle::placeholder,
   .clay-subtle input::placeholder {
     color: oklch(0.72 0.02 82 / 55%) !important;
@@ -298,7 +294,6 @@
       inset 0 -1px 0 oklch(1 0 0 / 4%),
       0 0 0 1px oklch(0.79 0.11 80 / 12%);
   }
-
   .clay-pressed,
   .clay-pressed * {
     color: oklch(0.955 0.018 82) !important;
@@ -324,11 +319,7 @@
       0 14px 30px -10px oklch(0 0 0 / 50%);
   }
 
-  /* ═══════════════════════════════════════════════
-     CLAY HOVER HIGHLIGHT — Gold Glow + Navy Shadow
-     Navy background stays. Border ivory. Warm gold
-     glow visible on ivory body. Card lifts.
-     ═══════════════════════════════════════════════ */
+  /* ── CLAY-HOVER-INVERT (KPI cards) ───────────── */
   .clay-hover-invert {
     transition:
       border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
@@ -336,30 +327,20 @@
       transform 0.2s ease;
     cursor: pointer;
   }
-
   .clay-hover-invert:hover {
-    /* Border goes ivory — visible ring on navy card */
     border-color: oklch(0.955 0.018 82 / 65%) !important;
     transform: translateY(-3px);
     box-shadow:
-      /* Inner top highlight for clay feel */
       inset 0 1px 0 0 oklch(1 0 0 / 14%),
-      /* Base drop shadow */
       0 1px 2px 0 oklch(0 0 0 / 30%),
-      /* Navy depth shadow — card floats above ivory */
       0 14px 32px -12px oklch(0.20 0.04 255 / 55%),
-      /* ⭐ Gold glow — visible on ivory body */
       0 0 32px -4px oklch(0.79 0.11 80 / 50%),
       0 0 60px -8px oklch(0.79 0.11 80 / 30%);
   }
-
-  /* Icon box: ivory border + brighter gold fill on hover */
   .clay-hover-invert:hover .kpi-icon-box {
     border-color: oklch(0.955 0.018 82 / 35%) !important;
     background: oklch(0.79 0.11 80 / 12%) !important;
   }
-
-  /* Icon stays gold */
   .clay-hover-invert:hover .kpi-icon,
   .clay-hover-invert:hover .kpi-icon *,
   .clay-hover-invert:hover .kpi-icon-box svg,
@@ -378,6 +359,75 @@
   }
   .text-gold {
     color: oklch(0.79 0.11 80);
+  }
+
+  /* ═══════════════════════════════════════════════
+     TABLE ROW HOVER — gold border via td shadows
+     Uses <td> because <tr> pseudo-elements are
+     unreliable across browsers.
+     ═══════════════════════════════════════════════ */
+  .table-row-hover {
+    background-color: transparent;
+  }
+
+  .table-row-hover > td {
+    background-color: transparent !important;
+    transition: box-shadow 0.25s ease;
+  }
+
+  /* Force text colors to stay visible on hover */
+  .table-row-hover:hover,
+  .table-row-hover:hover * {
+    color: oklch(0.955 0.018 82) !important;
+  }
+
+  .table-row-hover:hover .text-muted-foreground,
+  .table-row-hover:hover .text-muted-foreground * {
+    color: oklch(0.72 0.02 82) !important;
+  }
+
+  .table-row-hover:hover .text-primary,
+  .table-row-hover:hover .text-primary * {
+    color: oklch(0.79 0.11 80) !important;
+  }
+
+  /* First td: left + top + bottom gold border */
+  .table-row-hover:hover > td:first-child {
+    box-shadow:
+      inset 2px 0 0 0 oklch(0.79 0.11 80 / 70%),
+      inset 0 2px 0 0 oklch(0.79 0.11 80 / 70%),
+      inset 0 -2px 0 0 oklch(0.79 0.11 80 / 70%);
+  }
+
+  /* Middle tds: top + bottom gold border */
+  .table-row-hover:hover > td:not(:first-child):not(:last-child) {
+    box-shadow:
+      inset 0 2px 0 0 oklch(0.79 0.11 80 / 70%),
+      inset 0 -2px 0 0 oklch(0.79 0.11 80 / 70%);
+  }
+
+  /* Last td: right + top + bottom gold border */
+  .table-row-hover:hover > td:last-child {
+    box-shadow:
+      inset -2px 0 0 0 oklch(0.79 0.11 80 / 70%),
+      inset 0 2px 0 0 oklch(0.79 0.11 80 / 70%),
+      inset 0 -2px 0 0 oklch(0.79 0.11 80 / 70%);
+  }
+
+  /* If a row has only one cell, still show full border */
+  .table-row-hover:hover > td:only-child {
+    box-shadow:
+      inset 2px 0 0 0 oklch(0.79 0.11 80 / 70%),
+      inset -2px 0 0 0 oklch(0.79 0.11 80 / 70%),
+      inset 0 2px 0 0 oklch(0.79 0.11 80 / 70%),
+      inset 0 -2px 0 0 oklch(0.79 0.11 80 / 70%);
+  }
+
+  /* Kill any default grey hover bg on tr or td */
+  .table-row-hover:hover,
+  .table-row-hover:hover > td,
+  .table-row-hover:hover > td > * {
+    background-color: transparent !important;
   }
 }
 

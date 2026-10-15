@@ -70,14 +70,14 @@ export function ConfirmDialog({
 
         <DialogFooter className="gap-2 sm:gap-2">
           <Button
-            type="button"
-            variant="outline"
-            onClick={() => onOpenChange(false)}
-            disabled={loading}
-            className="border-white/15 text-foreground hover:bg-white/5"
-          >
-            {cancelLabel}
-          </Button>
+  type="button"
+  variant="outline"
+  onClick={() => onOpenChange(false)}
+  disabled={loading}
+  className="border-white/15 !text-ivory hover:!text-ivory hover:bg-white/5 bg-transparent"
+>
+  {cancelLabel}
+</Button>
           <Button
             type="button"
             onClick={handleConfirm}

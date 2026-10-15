@@ -258,16 +258,31 @@ export function PurchaseForm({ suppliers, products }: PurchaseFormProps) {
             </div>
           </div>
 
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={() => router.push("/purchases")}
-            className="h-9 text-xs !text-ivory hover:!text-ivory hover:bg-white/5"
-          >
-            <ArrowLeft className="h-3.5 w-3.5 mr-1.5" />
-            Back
-          </Button>
+          <button
+  type="button"
+  onClick={() => router.push("/purchases")}
+  style={{
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    width: "36px",
+    height: "36px",
+    borderRadius: "8px",
+    border: "none",
+    background: "#0B1220",
+    color: "#F5EFE0",
+    cursor: "pointer",
+    transition: "background 0.2s ease",
+  }}
+  onMouseEnter={(e) => {
+    e.currentTarget.style.background = "#1a2333";
+  }}
+  onMouseLeave={(e) => {
+    e.currentTarget.style.background = "#0B1220";
+  }}
+>
+  <ArrowLeft style={{ width: "16px", height: "16px" }} />
+</button>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

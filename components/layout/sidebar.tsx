@@ -12,6 +12,8 @@ import {
   Truck,
   BarChart3,
   Settings,
+  FolderTree,
+  ClipboardList,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -20,7 +22,9 @@ const NAV_ITEMS = [
   { label: "POS Billing", href: "/pos", icon: ShoppingCart },
   { label: "Sales", href: "/sales", icon: Receipt },
   { label: "Products", href: "/products", icon: Package },
+  { label: "Categories", href: "/categories", icon: FolderTree },
   { label: "Inventory", href: "/inventory", icon: Warehouse },
+  { label: "Purchases", href: "/purchases", icon: ClipboardList },
   { label: "Customers", href: "/customers", icon: Users },
   { label: "Suppliers", href: "/suppliers", icon: Truck },
   { label: "Reports", href: "/reports", icon: BarChart3 },
@@ -46,7 +50,7 @@ export function Sidebar() {
       </div>
 
       {/* Nav */}
-      <nav className="flex-1 space-y-1">
+      <nav className="flex-1 space-y-1 overflow-y-auto">
         {NAV_ITEMS.map((item) => {
           const active =
             pathname === item.href || pathname.startsWith(item.href + "/");
@@ -64,7 +68,7 @@ export function Sidebar() {
             >
               <Icon
                 className={cn(
-                  "h-4 w-4",
+                  "h-4 w-4 shrink-0",
                   active ? "text-primary" : "text-current"
                 )}
               />
@@ -76,7 +80,7 @@ export function Sidebar() {
 
       {/* Footer */}
       <div className="px-3 pt-4 border-t border-white/5 text-xs text-muted-foreground">
-        v0.1.0 · Phase 1
+        v0.1.0 · Phase 5
       </div>
     </aside>
   );

@@ -527,3 +527,36 @@ export async function listCategoryFiltersAction(): Promise<
 
   return { success: true, data: data ?? [] };
 }
+
+
+// ────────────────────────────────────────────────────────────
+// SHOP DETAILS (for invoice header)
+// ────────────────────────────────────────────────────────────
+export type ShopDetails = {
+  name: string;
+  address: string | null;
+  phone: string | null;
+  email: string | null;
+  gstin: string | null;
+};
+
+export async function getShopDetailsAction(): Promise<
+  ActionResult<ShopDetails>
+> {
+  const { error: authError, supabase, shopId } = await getAuthContext();
+  if (authError || !supabase || !shopId) {
+    return { success: false, error: authError ?? "Auth failed" };
+  }
+
+  const { data, error } = await supabase
+    .from("shops")
+    .select("name, address, phone, email, gstin")
+    .eq("id", shopId)
+    .single();
+
+  if (error || !data) {
+    return { success: false, error: "Failed to load shop details" };
+  }
+
+  return { success: true, data };
+}

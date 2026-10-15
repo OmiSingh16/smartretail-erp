@@ -513,6 +513,25 @@
     display: none !important;
   }
 
+    /* Invoice-specific print styles */
+  .invoice-container {
+    background: white !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+
+  /* Hide the actions bar */
+  .no-print {
+    display: none !important;
+  }
+
+  /* Invoice header */
+  .invoice-container .text-primary {
+    color: #0B1220 !important;
+  }
+
   body {
     background: white !important;
     color: black !important;

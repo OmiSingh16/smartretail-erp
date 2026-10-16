@@ -1,7 +1,13 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Search, History, TrendingUp, TrendingDown, Sliders } from "lucide-react";
+import {
+  Search,
+  History,
+  TrendingUp,
+  TrendingDown,
+  Sliders,
+} from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -13,7 +19,13 @@ interface TransactionsTabProps {
   rows: TransactionRow[];
 }
 
-type TypeFilter = "all" | "PURCHASE" | "SALE" | "RETURN" | "ADJUSTMENT" | "TRANSFER";
+type TypeFilter =
+  | "all"
+  | "PURCHASE"
+  | "SALE"
+  | "RETURN"
+  | "ADJUSTMENT"
+  | "TRANSFER";
 
 function TypeBadge({ type }: { type: TransactionRow["type"] }) {
   const config = {
@@ -85,7 +97,7 @@ export function TransactionsTab({ rows }: TransactionsTabProps) {
   return (
     <div className="space-y-4">
       {/* Toolbar */}
-      <div className="clay rounded-2xl p-3 flex flex-col lg:flex-row lg:items-center gap-3">
+      <div className="clay rounded-lg p-3 flex flex-col lg:flex-row lg:items-center gap-3">
         <div className="relative flex-1 lg:max-w-md">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground z-10 pointer-events-none" />
           <Input
@@ -117,7 +129,7 @@ export function TransactionsTab({ rows }: TransactionsTabProps) {
 
       {/* Timeline */}
       {filtered.length === 0 ? (
-        <div className="clay rounded-2xl">
+        <div className="clay rounded-lg">
           <EmptyState
             icon={History}
             title="No transactions found"
@@ -125,8 +137,11 @@ export function TransactionsTab({ rows }: TransactionsTabProps) {
           />
         </div>
       ) : (
-        <div className="clay rounded-2xl overflow-hidden">
-          <div className="overflow-x-auto">
+        <div className="clay rounded-lg overflow-hidden">
+          <div
+            className="sticky-header overflow-auto"
+            style={{ maxHeight: "calc(100vh - 380px)" }}
+          >
             <table className="w-full">
               <thead>
                 <tr className="border-b border-white/5">

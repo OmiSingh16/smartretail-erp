@@ -7,7 +7,6 @@ import {
   TrendingUp,
   TrendingDown,
   IndianRupee,
-  Package,
 } from "lucide-react";
 import { toast } from "sonner";
 import { ClayCard } from "@/components/shared/clay-card";
@@ -27,7 +26,6 @@ interface ProfitReportClientProps {
 export function ProfitReportClient({ initialData }: ProfitReportClientProps) {
   const searchParams = useSearchParams();
   const [data, setData] = useState<ProfitReportData>(initialData);
-  const [loading, setLoading] = useState(false);
   const [exporting, setExporting] = useState(false);
 
   useEffect(() => {
@@ -36,13 +34,11 @@ export function ProfitReportClient({ initialData }: ProfitReportClientProps) {
     if (from === initialData.fromDate && to === initialData.toDate) return;
 
     let cancelled = false;
-    setLoading(true);
 
     getProfitReportAction(from, to).then((result) => {
       if (cancelled) return;
       if (result.success) setData(result.data);
       else toast.error(result.error);
-      setLoading(false);
     });
 
     return () => {
@@ -87,7 +83,6 @@ export function ProfitReportClient({ initialData }: ProfitReportClientProps) {
         exporting={exporting}
       />
 
-      {/* Print header */}
       <div className="hidden print:block text-center border-b-2 border-black pb-3 mb-4">
         <h1 className="text-lg font-bold">Profit Report</h1>
         <p className="text-xs">
@@ -151,7 +146,7 @@ export function ProfitReportClient({ initialData }: ProfitReportClientProps) {
 
       {/* Detail table */}
       {rows.length === 0 ? (
-        <div className="clay rounded-2xl">
+        <div className="clay rounded-lg">
           <EmptyState
             icon={BarChart3}
             title="No sales in this period"
@@ -159,8 +154,11 @@ export function ProfitReportClient({ initialData }: ProfitReportClientProps) {
           />
         </div>
       ) : (
-        <div className="clay rounded-2xl overflow-hidden">
-          <div className="overflow-x-auto">
+        <div className="clay rounded-lg overflow-hidden">
+          <div
+            className="sticky-header overflow-auto"
+            style={{ maxHeight: "calc(100vh - 460px)" }}
+          >
             <table className="w-full">
               <thead>
                 <tr className="border-b border-white/5">

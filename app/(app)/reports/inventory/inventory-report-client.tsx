@@ -15,7 +15,6 @@ import { Badge } from "@/components/ui/badge";
 import { formatCurrency } from "@/lib/utils/currency";
 import { downloadCSV, toCSV } from "@/lib/utils/csv";
 import { printPage } from "@/lib/utils/print";
-import { cn } from "@/lib/utils";
 import type { InventoryReportData, InventoryReportRow } from "../actions";
 import { InventoryReportToolbar } from "./inventory-report-toolbar";
 
@@ -99,10 +98,11 @@ export function InventoryReportClient({
         exporting={exporting}
       />
 
-      {/* Print header */}
       <div className="hidden print:block text-center border-b-2 border-black pb-3 mb-4">
         <h1 className="text-lg font-bold">Inventory Report</h1>
-        <p className="text-xs">As of {new Date().toLocaleDateString("en-IN")}</p>
+        <p className="text-xs">
+          As of {new Date().toLocaleDateString("en-IN")}
+        </p>
       </div>
 
       {/* KPI grid */}
@@ -171,7 +171,7 @@ export function InventoryReportClient({
 
       {/* Detail table */}
       {rows.length === 0 ? (
-        <div className="clay rounded-2xl">
+        <div className="clay rounded-lg">
           <EmptyState
             icon={Package}
             title="No products yet"
@@ -179,8 +179,11 @@ export function InventoryReportClient({
           />
         </div>
       ) : (
-        <div className="clay rounded-2xl overflow-hidden">
-          <div className="overflow-x-auto">
+        <div className="clay rounded-lg overflow-hidden">
+          <div
+            className="sticky-header overflow-auto"
+            style={{ maxHeight: "calc(100vh - 460px)" }}
+          >
             <table className="w-full">
               <thead>
                 <tr className="border-b border-white/5">
@@ -317,9 +320,7 @@ function KPICard({
       <div className={`text-lg font-semibold tabular-nums ${toneClass}`}>
         {value}
       </div>
-      {sub && (
-        <div className="text-[10px] text-muted-foreground">{sub}</div>
-      )}
+      {sub && <div className="text-[10px] text-muted-foreground">{sub}</div>}
     </ClayCard>
   );
 }

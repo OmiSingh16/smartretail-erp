@@ -1,14 +1,6 @@
 "use client";
 
 import { type ReactNode } from "react";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { EmptyState } from "./empty-state";
@@ -18,37 +10,26 @@ import type { LucideIcon } from "lucide-react";
 // TYPES
 // ────────────────────────────────────────────────────────────
 export interface DataTableColumn<T> {
-  /** Unique key for the column */
   key: string;
-  /** Header label */
   header: ReactNode;
-  /** Cell renderer */
   cell: (row: T) => ReactNode;
-  /** Extra classes on header cell */
   headerClassName?: string;
-  /** Extra classes on body cells */
   cellClassName?: string;
 }
 
 interface DataTableProps<T> {
   columns: DataTableColumn<T>[];
   data: T[];
-  /** Row key extractor */
   getRowKey: (row: T) => string;
-  /** Loading state — shows skeleton rows */
   loading?: boolean;
-  /** Skeleton row count when loading */
   skeletonRows?: number;
-  /** Empty state props */
   emptyState?: {
     icon?: LucideIcon;
     title: string;
     description?: string;
     action?: ReactNode;
   };
-  /** Click handler on row */
   onRowClick?: (row: T) => void;
-  /** Extra classes per row */
   rowClassName?: (row: T) => string;
   className?: string;
 }
@@ -67,52 +48,54 @@ export function DataTable<T>({
   rowClassName,
   className,
 }: DataTableProps<T>) {
-  // Loading state — skeleton rows
+  // ── LOADING ──
   if (loading) {
     return (
-      <div className={cn("clay rounded-2xl overflow-hidden", className)}>
-        <Table>
-          <TableHeader>
-            <TableRow className="border-white/5 hover:bg-transparent">
-              {columns.map((col) => (
-                <TableHead
-                  key={col.key}
-                  className={cn(
-                    "text-xs uppercase tracking-wider text-muted-foreground font-medium",
-                    col.headerClassName
-                  )}
-                >
-                  {col.header}
-                </TableHead>
-              ))}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {Array.from({ length: skeletonRows }).map((_, i) => (
-              <TableRow
-                key={i}
-                className="border-white/5 hover:bg-transparent"
-              >
+      <div className={cn("clay rounded-lg overflow-hidden", className)}>
+        <div
+          className="overflow-auto"
+          style={{ maxHeight: "calc(100vh - 320px)" }}
+        >
+          <table className="w-full caption-bottom text-sm">
+            <thead className="sticky top-0 z-20">
+              <tr className="border-b border-white/5">
                 {columns.map((col) => (
-                  <TableCell
+                  <th
                     key={col.key}
-                    className={cn("py-3", col.cellClassName)}
+                    className={cn(
+                      "h-10 px-4 text-left align-middle text-xs uppercase tracking-wider text-muted-foreground font-medium whitespace-nowrap bg-[#131B2E] border-b border-white/5",
+                      col.headerClassName
+                    )}
                   >
-                    <Skeleton className="h-4 w-full bg-white/5" />
-                  </TableCell>
+                    {col.header}
+                  </th>
                 ))}
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+              </tr>
+            </thead>
+            <tbody>
+              {Array.from({ length: skeletonRows }).map((_, i) => (
+                <tr key={i} className="border-b border-white/5">
+                  {columns.map((col) => (
+                    <td
+                      key={col.key}
+                      className={cn("p-4 align-middle", col.cellClassName)}
+                    >
+                      <Skeleton className="h-4 w-full bg-white/5" />
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     );
   }
 
-  // Empty state
+  // ── EMPTY ──
   if (!data || data.length === 0) {
     return (
-      <div className={cn("clay rounded-2xl", className)}>
+      <div className={cn("clay rounded-lg", className)}>
         {emptyState ? (
           <EmptyState
             icon={emptyState.icon}
@@ -121,58 +104,58 @@ export function DataTable<T>({
             action={emptyState.action}
           />
         ) : (
-          <EmptyState
-            title="No data"
-            description="Nothing to show yet."
-          />
+          <EmptyState title="No data" description="Nothing to show yet." />
         )}
       </div>
     );
   }
 
-  // Data table
+  // ── DATA ──
   return (
-    <div className={cn("clay rounded-2xl overflow-hidden", className)}>
-      <div className="overflow-x-auto">
-        <Table>
-          <TableHeader>
-            <TableRow className="border-white/5 hover:bg-transparent">
+    <div className={cn("clay rounded-lg overflow-hidden", className)}>
+      <div
+        className="overflow-auto"
+        style={{ maxHeight: "calc(100vh - 320px)" }}
+      >
+        <table className="w-full caption-bottom text-sm">
+          <thead className="sticky top-0 z-20">
+            <tr className="border-b border-white/5">
               {columns.map((col) => (
-                <TableHead
+                <th
                   key={col.key}
                   className={cn(
-                    "text-xs uppercase tracking-wider text-muted-foreground font-medium",
+                    "h-10 px-4 text-left align-middle text-xs uppercase tracking-wider text-muted-foreground font-medium whitespace-nowrap bg-[#131B2E] border-b border-white/5",
                     col.headerClassName
                   )}
                 >
                   {col.header}
-                </TableHead>
+                </th>
               ))}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
+            </tr>
+          </thead>
+          <tbody>
             {data.map((row) => (
-              <TableRow
-  key={getRowKey(row)}
-  onClick={onRowClick ? () => onRowClick(row) : undefined}
-  className={cn(
-    "table-row-hover hover:bg-transparent border-white/5",
-    onRowClick && "cursor-pointer",
-    rowClassName?.(row)
-  )}
->
+              <tr
+                key={getRowKey(row)}
+                onClick={onRowClick ? () => onRowClick(row) : undefined}
+                className={cn(
+                  "table-row-hover border-b border-white/5",
+                  onRowClick && "cursor-pointer",
+                  rowClassName?.(row)
+                )}
+              >
                 {columns.map((col) => (
-                  <TableCell
+                  <td
                     key={col.key}
-                    className={cn("py-3", col.cellClassName)}
+                    className={cn("p-4 align-middle", col.cellClassName)}
                   >
                     {col.cell(row)}
-                  </TableCell>
+                  </td>
                 ))}
-              </TableRow>
+              </tr>
             ))}
-          </TableBody>
-        </Table>
+          </tbody>
+        </table>
       </div>
     </div>
   );

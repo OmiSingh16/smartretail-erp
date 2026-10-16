@@ -482,6 +482,7 @@
   .table-row-hover:hover > td > * {
     background-color: transparent !important;
   }
+
 }
 
 @layer utilities {
@@ -617,3 +618,44 @@ input[type="date"],
 input[type="time"] {
   color-scheme: dark;
 }
+
+/* ============================================
+   STICKY TABLE HEADER — FORCED (outside layers)
+   ============================================
+   Ye rules deliberately @layer ke bahar hain
+   taaki Tailwind utilities aur shadcn base
+   styles ko override kar sakein.
+   ============================================ */
+
+.sticky-header {
+  position: relative;
+}
+
+.sticky-header table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+}
+
+.sticky-header thead,
+.sticky-header thead tr {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 20 !important;
+}
+
+.sticky-header thead tr th {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 20 !important;
+  background-color: #131B2E !important;
+  background-image: linear-gradient(
+    180deg,
+    #161F33 0%,
+    #131B2E 100%
+  ) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15) !important;
+}
+
+/* Remove old @layer components version ka conflict */

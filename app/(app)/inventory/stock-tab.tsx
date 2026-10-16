@@ -1,13 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
 import {
   Search,
   Package,
   AlertTriangle,
   XCircle,
-  IndianRupee,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -113,7 +111,7 @@ export function StockTab({ rows }: StockTabProps) {
       </div>
 
       {/* Toolbar */}
-      <div className="clay rounded-2xl p-3 flex flex-col lg:flex-row lg:items-center gap-3">
+      <div className="clay rounded-lg p-3 flex flex-col lg:flex-row lg:items-center gap-3">
         <div className="relative flex-1 lg:max-w-md">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground z-10 pointer-events-none" />
           <Input
@@ -145,7 +143,7 @@ export function StockTab({ rows }: StockTabProps) {
 
       {/* Table */}
       {filtered.length === 0 ? (
-        <div className="clay rounded-2xl">
+        <div className="clay rounded-lg">
           <EmptyState
             icon={Package}
             title={search ? "No matching products" : "No stock data"}
@@ -157,27 +155,30 @@ export function StockTab({ rows }: StockTabProps) {
           />
         </div>
       ) : (
-        <div className="clay rounded-2xl overflow-hidden">
-          <div className="overflow-x-auto">
+        <div className="clay rounded-lg overflow-hidden">
+          <div
+            className="overflow-auto"
+            style={{ maxHeight: "calc(100vh - 380px)" }}
+          >
             <table className="w-full">
-              <thead>
+              <thead className="sticky top-0 z-20">
                 <tr className="border-b border-white/5">
-                  <th className="text-left text-xs uppercase tracking-wider text-muted-foreground font-medium px-4 py-3">
+                  <th className="text-left text-xs uppercase tracking-wider text-muted-foreground font-medium px-4 py-3 bg-[#131B2E] border-b border-white/5">
                     Product
                   </th>
-                  <th className="text-left text-xs uppercase tracking-wider text-muted-foreground font-medium px-4 py-3 hidden lg:table-cell">
+                  <th className="text-left text-xs uppercase tracking-wider text-muted-foreground font-medium px-4 py-3 hidden lg:table-cell bg-[#131B2E] border-b border-white/5">
                     Category
                   </th>
-                  <th className="text-right text-xs uppercase tracking-wider text-muted-foreground font-medium px-4 py-3 w-20">
+                  <th className="text-right text-xs uppercase tracking-wider text-muted-foreground font-medium px-4 py-3 w-20 bg-[#131B2E] border-b border-white/5">
                     Stock
                   </th>
-                  <th className="text-right text-xs uppercase tracking-wider text-muted-foreground font-medium px-4 py-3 w-20 hidden md:table-cell">
+                  <th className="text-right text-xs uppercase tracking-wider text-muted-foreground font-medium px-4 py-3 w-20 hidden md:table-cell bg-[#131B2E] border-b border-white/5">
                     Min
                   </th>
-                  <th className="text-right text-xs uppercase tracking-wider text-muted-foreground font-medium px-4 py-3 w-28 hidden lg:table-cell">
+                  <th className="text-right text-xs uppercase tracking-wider text-muted-foreground font-medium px-4 py-3 w-28 hidden lg:table-cell bg-[#131B2E] border-b border-white/5">
                     Value
                   </th>
-                  <th className="text-center text-xs uppercase tracking-wider text-muted-foreground font-medium px-4 py-3 w-24">
+                  <th className="text-center text-xs uppercase tracking-wider text-muted-foreground font-medium px-4 py-3 w-24 bg-[#131B2E] border-b border-white/5">
                     Status
                   </th>
                 </tr>
@@ -195,7 +196,9 @@ export function StockTab({ rows }: StockTabProps) {
                       <div className="text-xs text-muted-foreground font-mono mt-0.5">
                         {row.sku}
                         {row.brand && (
-                          <span className="ml-2 not-italic">· {row.brand}</span>
+                          <span className="ml-2 not-italic">
+                            · {row.brand}
+                          </span>
                         )}
                       </div>
                     </td>
@@ -243,14 +246,16 @@ function SummaryCard({
   }[tone];
 
   return (
-    <div className="clay rounded-xl p-3">
+    <div className="clay rounded-lg p-3">
       <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium mb-1">
         {label}
       </div>
       <div className={`text-base font-semibold tabular-nums ${toneClass}`}>
         {value}
       </div>
-      {sub && <div className="text-[10px] text-muted-foreground mt-0.5">{sub}</div>}
+      {sub && (
+        <div className="text-[10px] text-muted-foreground mt-0.5">{sub}</div>
+      )}
     </div>
   );
 }

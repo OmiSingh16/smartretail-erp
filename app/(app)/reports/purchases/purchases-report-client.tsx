@@ -28,7 +28,6 @@ export function PurchasesReportClient({
 }: PurchasesReportClientProps) {
   const searchParams = useSearchParams();
   const [data, setData] = useState<PurchaseReportData>(initialData);
-  const [loading, setLoading] = useState(false);
   const [exporting, setExporting] = useState(false);
 
   useEffect(() => {
@@ -37,13 +36,11 @@ export function PurchasesReportClient({
     if (from === initialData.fromDate && to === initialData.toDate) return;
 
     let cancelled = false;
-    setLoading(true);
 
     getPurchaseReportAction(from, to).then((result) => {
       if (cancelled) return;
       if (result.success) setData(result.data);
       else toast.error(result.error);
-      setLoading(false);
     });
 
     return () => {
@@ -139,7 +136,7 @@ export function PurchasesReportClient({
       </div>
 
       {rows.length === 0 ? (
-        <div className="clay rounded-2xl">
+        <div className="clay rounded-lg">
           <EmptyState
             icon={Receipt}
             title="No purchases in this period"
@@ -147,8 +144,11 @@ export function PurchasesReportClient({
           />
         </div>
       ) : (
-        <div className="clay rounded-2xl overflow-hidden">
-          <div className="overflow-x-auto">
+        <div className="clay rounded-lg overflow-hidden">
+          <div
+            className="sticky-header overflow-auto"
+            style={{ maxHeight: "calc(100vh - 460px)" }}
+          >
             <table className="w-full">
               <thead>
                 <tr className="border-b border-white/5">

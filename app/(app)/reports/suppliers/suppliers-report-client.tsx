@@ -94,6 +94,7 @@ export function SuppliersReportClient({
         </p>
       </div>
 
+      {/* KPI grid */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <KPICard
           label="Total Suppliers"
@@ -122,8 +123,9 @@ export function SuppliersReportClient({
         />
       </div>
 
+      {/* Detail table */}
       {rows.length === 0 ? (
-        <div className="clay rounded-2xl">
+        <div className="clay rounded-lg">
           <EmptyState
             icon={Truck}
             title="No suppliers yet"
@@ -131,8 +133,11 @@ export function SuppliersReportClient({
           />
         </div>
       ) : (
-        <div className="clay rounded-2xl overflow-hidden">
-          <div className="overflow-x-auto">
+        <div className="clay rounded-lg overflow-hidden">
+          <div
+            className="sticky-header overflow-auto"
+            style={{ maxHeight: "calc(100vh - 380px)" }}
+          >
             <table className="w-full">
               <thead>
                 <tr className="border-b border-white/5">

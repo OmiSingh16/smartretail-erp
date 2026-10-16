@@ -26,27 +26,19 @@ interface SalesReportClientProps {
 export function SalesReportClient({ initialData }: SalesReportClientProps) {
   const searchParams = useSearchParams();
   const [data, setData] = useState<SalesReportData>(initialData);
-  const [loading, setLoading] = useState(false);
   const [exporting, setExporting] = useState(false);
 
   useEffect(() => {
     const from = searchParams.get("from") ?? "";
     const to = searchParams.get("to") ?? "";
-
-    // Skip if unchanged from initial
     if (from === initialData.fromDate && to === initialData.toDate) return;
 
     let cancelled = false;
-    setLoading(true);
 
     getSalesReportAction(from, to).then((result) => {
       if (cancelled) return;
-      if (result.success) {
-        setData(result.data);
-      } else {
-        toast.error(result.error);
-      }
-      setLoading(false);
+      if (result.success) setData(result.data);
+      else toast.error(result.error);
     });
 
     return () => {
@@ -68,7 +60,6 @@ export function SalesReportClient({ initialData }: SalesReportClientProps) {
         { key: "due_amount", label: "Due" },
         { key: "payment_status", label: "Payment Status" },
       ]);
-
       downloadCSV(
         buildCSVFilename("sales-report", data.fromDate, data.toDate),
         csv
@@ -81,9 +72,7 @@ export function SalesReportClient({ initialData }: SalesReportClientProps) {
     }
   }, [data]);
 
-  const handlePrint = useCallback(() => {
-    printPage();
-  }, []);
+  const handlePrint = useCallback(() => printPage(), []);
 
   const { summary, rows } = data;
 
@@ -95,7 +84,6 @@ export function SalesReportClient({ initialData }: SalesReportClientProps) {
         exporting={exporting}
       />
 
-      {/* Print header (only visible in print) */}
       <div className="hidden print:block text-center border-b-2 border-black pb-3 mb-4">
         <h1 className="text-lg font-bold">Sales Report</h1>
         <p className="text-xs">
@@ -149,7 +137,7 @@ export function SalesReportClient({ initialData }: SalesReportClientProps) {
 
       {/* Detail table */}
       {rows.length === 0 ? (
-        <div className="clay rounded-2xl">
+        <div className="clay rounded-lg">
           <EmptyState
             icon={Receipt}
             title="No sales in this period"
@@ -157,8 +145,11 @@ export function SalesReportClient({ initialData }: SalesReportClientProps) {
           />
         </div>
       ) : (
-        <div className="clay rounded-2xl overflow-hidden">
-          <div className="overflow-x-auto">
+        <div className="clay rounded-lg overflow-hidden">
+          <div
+            className="sticky-header overflow-auto"
+            style={{ maxHeight: "calc(100vh - 460px)" }}
+          >
             <table className="w-full">
               <thead>
                 <tr className="border-b border-white/5">
@@ -252,7 +243,6 @@ export function SalesReportClient({ initialData }: SalesReportClientProps) {
         </div>
       )}
 
-      {/* Print footer */}
       <div className="hidden print:block text-center text-xs pt-4 border-t border-black/20 mt-4">
         <p>Computer-generated report.</p>
       </div>
@@ -260,9 +250,6 @@ export function SalesReportClient({ initialData }: SalesReportClientProps) {
   );
 }
 
-// ────────────────────────────────────────────────────────────
-// KPI CARD
-// ────────────────────────────────────────────────────────────
 function KPICard({
   label,
   value,

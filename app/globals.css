@@ -658,4 +658,41 @@ input[type="time"] {
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15) !important;
 }
 
-/* Remove old @layer components version ka conflict */
+
+/* ============================================
+   MOBILE HORIZONTAL SCROLL — FORCE
+   ============================================
+   Problem: Mobile pe tables shrink ho jaati hain,
+   isliye horizontal overflow create nahi hota.
+   Fix: Table ko min-width force karo.
+   ============================================ */
+
+/* Force table to be wider than mobile viewport */
+@media (max-width: 1024px) {
+  .sticky-header table,
+  .overflow-auto table,
+  .overflow-x-auto table {
+    min-width: 700px;
+    width: max-content;
+  }
+
+  /* Ensure the scroll container allows horizontal scroll */
+  .sticky-header,
+  .overflow-auto {
+    overflow-x: auto !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Prevent parent from clipping scroll */
+  .clay.rounded-lg,
+  .clay.rounded-2xl {
+    overflow: visible;
+  }
+}
+
+/* Even for larger screens, keep a base min-width for wide tables */
+.sticky-header table,
+.overflow-auto table {
+  min-width: max-content;
+}

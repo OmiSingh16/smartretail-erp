@@ -18,7 +18,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
       </Suspense>
       <div className="flex-1 flex flex-col min-w-0 min-h-0">
         <Topbar />
-        <main className="flex-1 overflow-y-auto px-4 pb-4 animate-fade-in">
+        <main className="flex-1 overflow-y-auto  px-4 pb-4 animate-fade-in">
           {children}
         </main>
       </div>

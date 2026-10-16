@@ -532,3 +532,154 @@ export async function getInventoryReportAction(): Promise<
 
   return { success: true, data: { summary, rows } };
 }
+
+
+// ════════════════════════════════════════════════════════════
+// CUSTOMER REPORT
+// ════════════════════════════════════════════════════════════
+export type CustomerReportSummary = {
+  totalCustomers: number;
+  activeCustomers: number;
+  totalRevenue: number;
+  totalOutstanding: number;
+  totalInvoices: number;
+};
+
+export type CustomerReportRow = {
+  id: string;
+  name: string;
+  phone: string;
+  email: string | null;
+  gstin: string | null;
+  invoice_count: number;
+  total_purchases: number;
+  total_paid: number;
+  outstanding: number;
+  last_purchase_date: string | null;
+  is_active: boolean;
+};
+
+export type CustomerReportData = {
+  summary: CustomerReportSummary;
+  rows: CustomerReportRow[];
+  fromDate: string;
+  toDate: string;
+};
+
+export async function getCustomerReportAction(
+  fromDate: string,
+  toDate: string
+): Promise<ActionResult<CustomerReportData>> {
+  const { error: authError, supabase, shopId } = await getAuthContext();
+  if (authError || !supabase || !shopId) {
+    return { success: false, error: authError ?? "Auth failed" };
+  }
+
+  const defaults = getDefaultDates();
+  const from = fromDate || defaults.fromDate;
+  const to = toDate || defaults.toDate;
+
+  const { data: customers, error: custErr } = await supabase
+    .from("customers")
+    .select("id, name, phone, email, gstin, is_active")
+    .eq("shop_id", shopId)
+    .order("name", { ascending: true });
+
+  if (custErr) {
+    return { success: false, error: "Failed to load customers" };
+  }
+
+  const { data: sales, error: salesErr } = await supabase
+    .from("sales")
+    .select("id, customer_id, sale_date, grand_total, paid_amount, due_amount")
+    .eq("shop_id", shopId)
+    .not("customer_id", "is", null)
+    .gte("sale_date", from)
+    .lte("sale_date", to);
+
+  if (salesErr) {
+    return { success: false, error: "Failed to load sales for report" };
+  }
+
+  const map = new Map<
+    string,
+    {
+      invoice_count: number;
+      total_purchases: number;
+      total_paid: number;
+      outstanding: number;
+      last_purchase_date: string | null;
+    }
+  >();
+
+  for (const s of sales ?? []) {
+    const cid = s.customer_id;
+    if (!cid) continue;
+
+    if (!map.has(cid)) {
+      map.set(cid, {
+        invoice_count: 0,
+        total_purchases: 0,
+        total_paid: 0,
+        outstanding: 0,
+        last_purchase_date: null,
+      });
+    }
+
+    const agg = map.get(cid)!;
+    agg.invoice_count += 1;
+    agg.total_purchases += Number(s.grand_total) || 0;
+    agg.total_paid += Number(s.paid_amount) || 0;
+    agg.outstanding += Number(s.due_amount) || 0;
+
+    if (!agg.last_purchase_date || s.sale_date > agg.last_purchase_date) {
+      agg.last_purchase_date = s.sale_date;
+    }
+  }
+
+  const summary: CustomerReportSummary = {
+    totalCustomers: customers?.length ?? 0,
+    activeCustomers: (customers ?? []).filter((c) => c.is_active).length,
+    totalRevenue: 0,
+    totalOutstanding: 0,
+    totalInvoices: 0,
+  };
+
+  const rows: CustomerReportRow[] = (customers ?? []).map((c) => {
+    const agg = map.get(c.id) ?? {
+      invoice_count: 0,
+      total_purchases: 0,
+      total_paid: 0,
+      outstanding: 0,
+      last_purchase_date: null,
+    };
+
+    summary.totalRevenue += agg.total_purchases;
+    summary.totalOutstanding += agg.outstanding;
+    summary.totalInvoices += agg.invoice_count;
+
+    return {
+      id: c.id,
+      name: c.name,
+      phone: c.phone,
+      email: c.email,
+      gstin: c.gstin,
+      invoice_count: agg.invoice_count,
+      total_purchases: round2(agg.total_purchases),
+      total_paid: round2(agg.total_paid),
+      outstanding: round2(agg.outstanding),
+      last_purchase_date: agg.last_purchase_date,
+      is_active: c.is_active,
+    };
+  });
+
+  rows.sort((a, b) => b.total_purchases - a.total_purchases);
+
+  summary.totalRevenue = round2(summary.totalRevenue);
+  summary.totalOutstanding = round2(summary.totalOutstanding);
+
+  return {
+    success: true,
+    data: { summary, rows, fromDate: from, toDate: to },
+  };
+}

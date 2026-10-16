@@ -683,3 +683,156 @@ export async function getCustomerReportAction(
     data: { summary, rows, fromDate: from, toDate: to },
   };
 }
+
+
+// ════════════════════════════════════════════════════════════
+// SUPPLIER REPORT
+// ════════════════════════════════════════════════════════════
+export type SupplierReportSummary = {
+  totalSuppliers: number;
+  activeSuppliers: number;
+  totalPurchases: number;
+  totalPayable: number;
+  totalInvoices: number;
+};
+
+export type SupplierReportRow = {
+  id: string;
+  name: string;
+  phone: string;
+  email: string | null;
+  gstin: string | null;
+  invoice_count: number;
+  total_purchases: number;
+  total_paid: number;
+  payable: number;
+  last_purchase_date: string | null;
+  is_active: boolean;
+};
+
+export type SupplierReportData = {
+  summary: SupplierReportSummary;
+  rows: SupplierReportRow[];
+  fromDate: string;
+  toDate: string;
+};
+
+export async function getSupplierReportAction(
+  fromDate: string,
+  toDate: string
+): Promise<ActionResult<SupplierReportData>> {
+  const { error: authError, supabase, shopId } = await getAuthContext();
+  if (authError || !supabase || !shopId) {
+    return { success: false, error: authError ?? "Auth failed" };
+  }
+
+  const defaults = getDefaultDates();
+  const from = fromDate || defaults.fromDate;
+  const to = toDate || defaults.toDate;
+
+  const { data: suppliers, error: suppErr } = await supabase
+    .from("suppliers")
+    .select("id, name, phone, email, gstin, is_active")
+    .eq("shop_id", shopId)
+    .order("name", { ascending: true });
+
+  if (suppErr) {
+    return { success: false, error: "Failed to load suppliers" };
+  }
+
+  const { data: purchases, error: purchErr } = await supabase
+    .from("purchases")
+    .select("id, supplier_id, purchase_date, grand_total, paid_amount, due_amount")
+    .eq("shop_id", shopId)
+    .gte("purchase_date", from)
+    .lte("purchase_date", to);
+
+  if (purchErr) {
+    return { success: false, error: "Failed to load purchases for report" };
+  }
+
+  const map = new Map<
+    string,
+    {
+      invoice_count: number;
+      total_purchases: number;
+      total_paid: number;
+      payable: number;
+      last_purchase_date: string | null;
+    }
+  >();
+
+  for (const p of purchases ?? []) {
+    const sid = p.supplier_id;
+    if (!sid) continue;
+
+    if (!map.has(sid)) {
+      map.set(sid, {
+        invoice_count: 0,
+        total_purchases: 0,
+        total_paid: 0,
+        payable: 0,
+        last_purchase_date: null,
+      });
+    }
+
+    const agg = map.get(sid)!;
+    agg.invoice_count += 1;
+    agg.total_purchases += Number(p.grand_total) || 0;
+    agg.total_paid += Number(p.paid_amount) || 0;
+    agg.payable += Number(p.due_amount) || 0;
+
+    if (
+      !agg.last_purchase_date ||
+      p.purchase_date > agg.last_purchase_date
+    ) {
+      agg.last_purchase_date = p.purchase_date;
+    }
+  }
+
+  const summary: SupplierReportSummary = {
+    totalSuppliers: suppliers?.length ?? 0,
+    activeSuppliers: (suppliers ?? []).filter((s) => s.is_active).length,
+    totalPurchases: 0,
+    totalPayable: 0,
+    totalInvoices: 0,
+  };
+
+  const rows: SupplierReportRow[] = (suppliers ?? []).map((s) => {
+    const agg = map.get(s.id) ?? {
+      invoice_count: 0,
+      total_purchases: 0,
+      total_paid: 0,
+      payable: 0,
+      last_purchase_date: null,
+    };
+
+    summary.totalPurchases += agg.total_purchases;
+    summary.totalPayable += agg.payable;
+    summary.totalInvoices += agg.invoice_count;
+
+    return {
+      id: s.id,
+      name: s.name,
+      phone: s.phone,
+      email: s.email,
+      gstin: s.gstin,
+      invoice_count: agg.invoice_count,
+      total_purchases: round2(agg.total_purchases),
+      total_paid: round2(agg.total_paid),
+      payable: round2(agg.payable),
+      last_purchase_date: agg.last_purchase_date,
+      is_active: s.is_active,
+    };
+  });
+
+  rows.sort((a, b) => b.total_purchases - a.total_purchases);
+
+  summary.totalPurchases = round2(summary.totalPurchases);
+  summary.totalPayable = round2(summary.totalPayable);
+
+  return {
+    success: true,
+    data: { summary, rows, fromDate: from, toDate: to },
+  };
+}

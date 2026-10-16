@@ -2,26 +2,22 @@
 
 import { useCallback, useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
-import Link from "next/link";
 import {
   Users,
   IndianRupee,
   Receipt,
   AlertCircle,
-  ArrowRight,
   Phone,
 } from "lucide-react";
 import { toast } from "sonner";
 import { ClayCard } from "@/components/shared/clay-card";
 import { EmptyState } from "@/components/shared/empty-state";
-import { Badge } from "@/components/ui/badge";
 import { formatCurrency } from "@/lib/utils/currency";
 import { formatDate } from "@/lib/utils/date";
 import { downloadCSV, toCSV, buildCSVFilename } from "@/lib/utils/csv";
 import { printPage } from "@/lib/utils/print";
 import { getCustomerReportAction, type CustomerReportData } from "../actions";
 import { CustomersReportToolbar } from "./customers-report-toolbar";
-import { cn } from "@/lib/utils";
 
 interface CustomersReportClientProps {
   initialData: CustomerReportData;
@@ -158,7 +154,6 @@ export function CustomersReportClient({
                   <th className="text-left text-xs uppercase tracking-wider text-muted-foreground font-medium px-4 py-3 w-32 hidden lg:table-cell">
                     Last Purchase
                   </th>
-                  <th className="w-10" />
                 </tr>
               </thead>
               <tbody>
@@ -199,15 +194,6 @@ export function CustomersReportClient({
                         ? formatDate(row.last_purchase_date)
                         : "—"}
                     </td>
-                    <td className="px-4 py-3 no-print">
-                      <Link
-                        href={`/customers/${row.id}`}
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:text-primary hover:bg-white/5 transition-colors"
-                        title="View customer"
-                      >
-                        <ArrowRight className="h-3.5 w-3.5" />
-                      </Link>
-                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -230,7 +216,6 @@ export function CustomersReportClient({
                       : "—"}
                   </td>
                   <td className="hidden lg:table-cell" />
-                  <td />
                 </tr>
               </tfoot>
             </table>

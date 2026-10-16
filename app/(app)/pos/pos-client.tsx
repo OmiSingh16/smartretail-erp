@@ -202,9 +202,9 @@ export function PosClient({ products, customers, categories }: PosClientProps) {
     }
   };
 
-  return (
+    return (
     <div className="grid grid-cols-1 lg:grid-cols-[1fr_420px] gap-4">
-      {/* Left — products */}
+      {/* Left — products (scrolls independently) */}
       <div className="min-h-[calc(100vh-160px)]">
         <ProductPanel
           products={products}
@@ -214,28 +214,30 @@ export function PosClient({ products, customers, categories }: PosClientProps) {
         />
       </div>
 
-      {/* Right — cart */}
-      <CartPanel
-        lines={lines}
-        lineTotals={totals.lineTotals}
-        customers={customers}
-        customerId={customerId}
-        subtotal={totals.subtotal}
-        discount={totals.discount}
-        gst={totals.gst}
-        grandTotal={totals.grandTotal}
-        paidAmount={effectivePaid}
-        paymentMethod={paymentMethod}
-        submitting={submitting}
-        onCustomerChange={setCustomerId}
-        onUpdateQty={handleUpdateQty}
-        onUpdateDiscount={handleUpdateDiscount}
-        onRemoveLine={handleRemoveLine}
-        onClear={handleClear}
-        onPaidChange={setPaidAmount}
-        onMethodChange={setPaymentMethod}
-        onSubmit={handleSubmit}
-      />
+      {/* Right — cart (sticky, fixed on screen) */}
+      <div className="lg:sticky lg:top-4 lg:self-start lg:max-h-[calc(100vh-2rem)]">
+        <CartPanel
+          lines={lines}
+          lineTotals={totals.lineTotals}
+          customers={customers}
+          customerId={customerId}
+          subtotal={totals.subtotal}
+          discount={totals.discount}
+          gst={totals.gst}
+          grandTotal={totals.grandTotal}
+          paidAmount={effectivePaid}
+          paymentMethod={paymentMethod}
+          submitting={submitting}
+          onCustomerChange={setCustomerId}
+          onUpdateQty={handleUpdateQty}
+          onUpdateDiscount={handleUpdateDiscount}
+          onRemoveLine={handleRemoveLine}
+          onClear={handleClear}
+          onPaidChange={setPaidAmount}
+          onMethodChange={setPaymentMethod}
+          onSubmit={handleSubmit}
+        />
+      </div>
     </div>
   );
 }

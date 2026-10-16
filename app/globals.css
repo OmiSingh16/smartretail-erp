@@ -667,27 +667,18 @@ input[type="time"] {
    Fix: Table ko min-width force karo.
    ============================================ */
 
-/* Force table to be wider than mobile viewport */
 @media (max-width: 1024px) {
   .sticky-header table,
-  .overflow-auto table,
-  .overflow-x-auto table {
+  .overflow-auto table {
     min-width: 700px;
     width: max-content;
   }
 
-  /* Ensure the scroll container allows horizontal scroll */
   .sticky-header,
   .overflow-auto {
     overflow-x: auto !important;
     overflow-y: auto !important;
     -webkit-overflow-scrolling: touch;
-  }
-
-  /* Prevent parent from clipping scroll */
-  .clay.rounded-lg,
-  .clay.rounded-2xl {
-    overflow: visible;
   }
 }
 

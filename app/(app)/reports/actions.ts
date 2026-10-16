@@ -411,3 +411,124 @@ export async function getProfitReportAction(
 function round2(n: number): number {
   return Math.round(n * 100) / 100;
 }
+
+
+// ════════════════════════════════════════════════════════════
+// INVENTORY REPORT
+// ════════════════════════════════════════════════════════════
+export type InventoryReportSummary = {
+  totalProducts: number;
+  activeProducts: number;
+  totalUnits: number;
+  inventoryValueAtCost: number;
+  inventoryValueAtSelling: number;
+  potentialProfit: number;
+  lowStockCount: number;
+  outOfStockCount: number;
+};
+
+export type InventoryReportRow = {
+  id: string;
+  name: string;
+  sku: string;
+  category_name: string | null;
+  brand: string | null;
+  current_stock: number;
+  minimum_stock: number;
+  purchase_price: number;
+  selling_price: number;
+  stock_value_at_cost: number;
+  stock_value_at_selling: number;
+  status: "in_stock" | "low_stock" | "out_of_stock";
+  is_active: boolean;
+};
+
+export type InventoryReportData = {
+  summary: InventoryReportSummary;
+  rows: InventoryReportRow[];
+};
+
+export async function getInventoryReportAction(): Promise<
+  ActionResult<InventoryReportData>
+> {
+  const { error: authError, supabase, shopId } = await getAuthContext();
+  if (authError || !supabase || !shopId) {
+    return { success: false, error: authError ?? "Auth failed" };
+  }
+
+  const { data, error } = await supabase
+    .from("products")
+    .select(
+      `
+      id, name, sku, brand, current_stock, minimum_stock,
+      purchase_price, selling_price, is_active,
+      categories:category_id (name)
+    `
+    )
+    .eq("shop_id", shopId)
+    .order("current_stock", { ascending: true })
+    .order("name", { ascending: true });
+
+  if (error) {
+    return { success: false, error: "Failed to load inventory report" };
+  }
+
+  const raw = (data ?? []) as any[];
+
+  const summary: InventoryReportSummary = {
+    totalProducts: raw.length,
+    activeProducts: 0,
+    totalUnits: 0,
+    inventoryValueAtCost: 0,
+    inventoryValueAtSelling: 0,
+    potentialProfit: 0,
+    lowStockCount: 0,
+    outOfStockCount: 0,
+  };
+
+  const rows: InventoryReportRow[] = raw.map((p) => {
+    const stock = Number(p.current_stock) || 0;
+    const cost = Number(p.purchase_price) || 0;
+    const sell = Number(p.selling_price) || 0;
+    const minStock = Number(p.minimum_stock) || 0;
+
+    const costValue = stock * cost;
+    const sellValue = stock * sell;
+
+    let status: "in_stock" | "low_stock" | "out_of_stock";
+    if (stock === 0) status = "out_of_stock";
+    else if (stock <= minStock) status = "low_stock";
+    else status = "in_stock";
+
+    if (p.is_active) summary.activeProducts += 1;
+    summary.totalUnits += stock;
+    summary.inventoryValueAtCost += costValue;
+    summary.inventoryValueAtSelling += sellValue;
+    if (status === "low_stock") summary.lowStockCount += 1;
+    if (status === "out_of_stock") summary.outOfStockCount += 1;
+
+    return {
+      id: p.id,
+      name: p.name,
+      sku: p.sku,
+      category_name: p.categories?.name ?? null,
+      brand: p.brand,
+      current_stock: stock,
+      minimum_stock: minStock,
+      purchase_price: cost,
+      selling_price: sell,
+      stock_value_at_cost: round2(costValue),
+      stock_value_at_selling: round2(sellValue),
+      status,
+      is_active: p.is_active,
+    };
+  });
+
+  summary.inventoryValueAtCost = round2(summary.inventoryValueAtCost);
+  summary.inventoryValueAtSelling = round2(summary.inventoryValueAtSelling);
+  summary.potentialProfit = round2(
+    summary.inventoryValueAtSelling - summary.inventoryValueAtCost
+  );
+
+  return { success: true, data: { summary, rows } };
+}

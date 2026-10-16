@@ -209,13 +209,27 @@ export async function toggleCategoryActiveAction(
 // ────────────────────────────────────────────────────────────
 // LIST (with product counts)
 // ────────────────────────────────────────────────────────────
-export async function listCategoriesAction(opts?: {
+export type CategoryFilters = {
+  q?: string;
+  status?: "all" | "active" | "inactive";
+  sort?: "name_asc" | "name_desc" | "newest" | "oldest";
   includeInactive?: boolean;
-}): Promise<ActionResult<CategoryRow[]>> {
+};
+
+export async function listCategoriesAction(
+  opts: CategoryFilters = {}
+): Promise<ActionResult<CategoryRow[]>> {
   const { error: authError, supabase, shopId } = await getAuthContext();
   if (authError || !supabase || !shopId) {
     return { success: false, error: authError ?? "Auth failed" };
   }
+
+  const {
+    q = "",
+    status = "all",
+    sort = "name_asc",
+    includeInactive = false,
+  } = opts;
 
   let query = supabase
     .from("categories")
@@ -230,11 +244,38 @@ export async function listCategoriesAction(opts?: {
       products:products(count)
     `
     )
-    .eq("shop_id", shopId)
-    .order("name", { ascending: true });
+    .eq("shop_id", shopId);
 
-  if (!opts?.includeInactive) {
+  // Search
+  if (q && q.trim().length > 0) {
+    const search = `%${q.trim()}%`;
+    query = query.or(`name.ilike.${search},description.ilike.${search}`);
+  }
+
+  // Status filter
+  if (status === "active") {
     query = query.eq("is_active", true);
+  } else if (status === "inactive") {
+    query = query.eq("is_active", false);
+  } else if (!includeInactive) {
+    query = query.eq("is_active", true);
+  }
+
+  // Sort
+  switch (sort) {
+    case "name_desc":
+      query = query.order("name", { ascending: false });
+      break;
+    case "newest":
+      query = query.order("created_at", { ascending: false });
+      break;
+    case "oldest":
+      query = query.order("created_at", { ascending: true });
+      break;
+    case "name_asc":
+    default:
+      query = query.order("name", { ascending: true });
+      break;
   }
 
   const { data, error } = await query;
@@ -243,7 +284,6 @@ export async function listCategoriesAction(opts?: {
     return { success: false, error: "Failed to load categories" };
   }
 
-  // Flatten product count from Supabase's nested response
   const rows: CategoryRow[] = (data ?? []).map((row: any) => ({
     id: row.id,
     name: row.name,

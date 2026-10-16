@@ -10,7 +10,12 @@ export async function CategoriesList() {
   // flagged during prerender even inside <Suspense>.
   await connection();
 
-  const result = await listCategoriesAction({ includeInactive: true });
+  const result = await listCategoriesAction({
+  q: "",
+  status: "all",
+  sort: "name_asc",
+  includeInactive: true,
+});
 
   if (!result.success) {
     return (

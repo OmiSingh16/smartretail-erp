@@ -6,12 +6,12 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { DataTable, type DataTableColumn } from "@/components/shared/data-table";
-import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import {
-  toggleCategoryActiveAction,
-  type CategoryRow,
-} from "./actions";
+  DataTable,
+  type DataTableColumn,
+} from "@/components/shared/data-table";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import { toggleCategoryActiveAction, type CategoryRow } from "./actions";
 import { CategoryFormDialog } from "./category-form-dialog";
 
 interface CategoriesClientProps {
@@ -143,6 +143,20 @@ export function CategoriesClient({ initialCategories }: CategoriesClientProps) {
 
   return (
     <>
+      {/* Toolbar — always visible when categories exist */}
+      {initialCategories.length > 0 && (
+        <div className="clay rounded-2xl p-3 flex items-center justify-between gap-3 mb-4">
+          <span className="text-xs text-muted-foreground">
+            {initialCategories.length} categor
+            {initialCategories.length === 1 ? "y" : "ies"}
+          </span>
+          <Button onClick={handleNew} size="sm" className="glow-gold-sm h-9">
+            <Plus className="h-4 w-4 mr-1.5" />
+            New category
+          </Button>
+        </div>
+      )}
+
       <DataTable
         columns={columns}
         data={initialCategories}

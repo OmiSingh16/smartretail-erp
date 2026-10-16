@@ -1,13 +1,37 @@
 "use client";
 
-import { Search, Bell } from "lucide-react";
+import { Search, Bell, LogOut } from "lucide-react";
+import { useState, useTransition } from "react";
+import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { logoutAction } from "@/app/auth/actions";
 
 export function Topbar() {
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [, startTransition] = useTransition();
+
+  const handleLogout = () => {
+  setLoggingOut(true);
+  startTransition(async () => {
+    try {
+      await logoutAction();
+    } catch (err) {
+      // Next.js uses throw for redirect() — NEXT_REDIRECT is expected, not an error
+      const digest = (err as { digest?: string })?.digest;
+      if (typeof digest === "string" && digest.startsWith("NEXT_REDIRECT")) {
+        // Silently ignore — logout succeeded, redirect is in progress
+        return;
+      }
+      // Real error
+      toast.error("Could not log out");
+      setLoggingOut(false);
+    }
+  });
+};
+
   return (
     <header className="clay m-4 rounded-2xl px-4 py-3 flex items-center gap-4">
-      {/* Search */}
       <div className="relative flex-1 max-w-md">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground z-10" />
         <Input
@@ -16,9 +40,11 @@ export function Topbar() {
         />
       </div>
 
-      {/* Right side */}
       <div className="flex items-center gap-3 ml-auto">
-        <button className="relative h-10 w-10 rounded-xl clay-subtle flex items-center justify-center hover:bg-white/[0.06] transition">
+        <button
+          type="button"
+          className="relative h-10 w-10 rounded-xl clay-subtle flex items-center justify-center hover:bg-white/[0.06] transition"
+        >
           <Bell className="h-4 w-4 text-muted-foreground" />
           <span className="absolute top-2 right-2 h-1.5 w-1.5 rounded-full bg-primary glow-gold-sm" />
         </button>
@@ -34,6 +60,19 @@ export function Topbar() {
             <div className="text-xs text-muted-foreground">Owner</div>
           </div>
         </div>
+
+        <button
+          type="button"
+          onClick={handleLogout}
+          disabled={loggingOut}
+          title="Log out"
+          className="h-10 px-3 rounded-xl clay-subtle flex items-center gap-2 hover:bg-destructive/10 hover:text-destructive transition-colors text-sm font-medium disabled:opacity-50"
+        >
+          <LogOut className="h-4 w-4" />
+          <span className="hidden sm:inline">
+            {loggingOut ? "..." : "Logout"}
+          </span>
+        </button>
       </div>
     </header>
   );

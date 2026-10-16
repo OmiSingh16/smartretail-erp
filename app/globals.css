@@ -585,3 +585,35 @@
     size: A4;
   }
 }
+
+/* ============================================
+   DATE INPUT CALENDAR ICON — FORCE VISIBLE
+   ============================================ */
+input[type="date"].clay-subtle,
+input[type="time"].clay-subtle,
+input[type="datetime-local"].clay-subtle {
+  color-scheme: dark !important;
+  color: #F5EFE0 !important;
+}
+
+input[type="date"].clay-subtle::-webkit-calendar-picker-indicator,
+input[type="time"].clay-subtle::-webkit-calendar-picker-indicator,
+input[type="datetime-local"].clay-subtle::-webkit-calendar-picker-indicator,
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator {
+  filter: invert(1) brightness(2) !important;
+  opacity: 0.9 !important;
+  cursor: pointer !important;
+  background: transparent !important;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator:hover,
+input[type="time"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 1 !important;
+}
+
+/* Firefox fallback */
+input[type="date"],
+input[type="time"] {
+  color-scheme: dark;
+}
